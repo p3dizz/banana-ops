@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f3029">
+  <title>BANANA OPS — Операция «Рубеж»</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2324382d'/%3E%3Cpath d='M20 14h19q14 0 14 10t-8 10q12 4 9 14t-16 9H20z' fill='%23f2d16b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <canvas id="game" aria-label="Трёхмерный игровой мир"></canvas>
+  <div id="boot"><div class="boot-mark">B<span>O</span></div><h2>BANANA OPS</h2><div class="load-line"></div><p id="boot-message">РАЗВОРАЧИВАЕМ ОПЕРАЦИЮ…</p></div>
+  <main id="menu" class="hidden">
+    <header class="topbar">
+      <button class="brand" data-page="home" aria-label="Главная"><span class="brand-symbol">B<span>✦</span></span><span>BANANA<span class="brand-ops">OPS</span></span><small>TACTICAL PLAYGROUND</small></button>
+      <nav><button class="nav-button active" data-page="home">ШТАБ</button><button class="nav-button" data-page="arsenal">АРСЕНАЛ</button><button class="nav-button" data-page="barracks">КАЗАРМА</button><button class="nav-button" data-page="network">СЕТЕВОЙ БОЙ <span class="tiny-dot"></span></button></nav>
+      <div class="profile-badge"><span class="rank-icon">⌃</span><span><strong id="profile-name">RECRUIT</strong><small id="profile-level">УРОВЕНЬ 1</small></span><span class="currency">◈ <b id="profile-coins">0</b></span><button class="icon-button" data-page="settings" aria-label="Настройки">⚙</button></div>
+    </header>
+    <div class="menu-content" id="page-content"></div>
+    <footer class="menu-footer"><span><i class="status-dot"></i> ЛОКАЛЬНЫЙ СЕРВЕР АКТИВЕН <b>·</b> PC + WEBXR</span><span>НЕБОЛЬШОЙ БОЕЦ. БОЛЬШАЯ ОПЕРАЦИЯ.</span><button data-page="help">УПРАВЛЕНИЕ <kbd>?</kbd></button><span class="version">v0.1 / ПРОТОТИП</span></footer>
+  </main>
+  <section id="hud" class="hidden">
+    <div class="hud-top"><div class="hud-mode"><span class="eyebrow" id="hud-mode">TEAM DEATHMATCH</span><strong id="hud-zone">БАЗА «КЕДР»</strong><small id="hud-room"></small></div><div class="match-score"><span class="friendly" id="score-a">0</span><div><small id="hud-timer">05:00</small><span id="hud-target">/ 30</span></div><span class="enemy" id="score-b">0</span></div><div class="hud-session"><span class="status-dot"></span><span id="hud-ping">БОТЫ · ЛОКАЛЬНО</span><button id="pause-button" aria-label="Пауза">Ⅱ</button></div></div>
+    <div class="objective-bar"><span>◇</span><span id="hud-objective">ЦЕЛЬ: 30 УСТРАНЕНИЙ</span></div>
+    <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div><div id="hitmarker">×</div>
+    <div id="damage-vignette"></div><div id="killfeed"></div>
+    <div id="interact-prompt" class="hidden"><kbd>E</kbd><span></span></div>
+    <div id="reload-indicator" class="hidden"><span>ПЕРЕЗАРЯДКА</span><div><i></i></div></div>
+    <div class="hud-bottom"><div class="health-panel"><span class="health-cross">+</span><div><div><strong id="hud-hp">100</strong><small>ЗДОРОВЬЕ</small></div><div class="health-track"><i id="health-fill"></i></div></div><span id="hud-level">РЯДОВОЙ · LV.1</span></div><div class="hud-shortcuts"><span><kbd>F</kbd> РУКИ / ОРУЖИЕ</span><span><kbd>Q</kbd><kbd>C</kbd> ОТТАЛКИВАНИЯ</span><span><kbd>E</kbd> ВЗАИМОДЕЙСТВИЕ</span><span><kbd>TAB</kbd> СЧЁТ</span></div><div class="ammo-panel"><small id="weapon-type">ШТУРМОВАЯ ВИНТОВКА</small><strong id="weapon-name">AR-7 «Шершень»</strong><div><b id="ammo-current">30</b><span>/ <span id="ammo-reserve">180</span></span><kbd>R</kbd></div><small id="hud-vehicle"></small></div></div>
+    <div class="minimap-container"><canvas id="minimap" width="260" height="260"></canvas><span>N</span><small id="map-coordinates">CEDAR / 01</small></div>
+    <div id="death-screen" class="hidden"><small>БОЕЦ ВЫВЕДЕН ИЗ СТРОЯ</small><h2>ПЕРЕГРУППИРОВКА</h2><p>Возвращение через <strong id="respawn-count">4</strong></p></div>
+  </section>
+  <section id="pause-overlay" class="overlay hidden"><div class="modal pause-modal"><span class="eyebrow">BANANA OPS / FIELD MENU</span><h2>ПЕРЕДЫШКА</h2><p id="pause-description">Локальная операция приостановлена.</p><button class="primary full" id="resume-button">ПРОДОЛЖИТЬ <span>↗</span></button><button class="secondary full" id="pause-vr">ВОЙТИ В VR <span>◉</span></button><button class="secondary full" id="pause-help">УПРАВЛЕНИЕ <span>⌨</span></button><button class="text-button" id="leave-button">ЗАВЕРШИТЬ ВЫЛАЗКУ И ВЕРНУТЬСЯ В ШТАБ</button><div id="pause-controls" class="hidden"></div></div></section>
+  <section id="result-overlay" class="overlay hidden"><div class="modal result-modal" id="result-content"></div></section>
+  <section id="scoreboard" class="overlay scoreboard-overlay hidden"><div class="modal scoreboard-modal"><span class="eyebrow">ЛИЧНЫЙ СОСТАВ</span><h2>СВОДКА ОПЕРАЦИИ</h2><div id="scoreboard-content"></div><small>Удерживай TAB · сеть: матч продолжается</small></div></section>
+  <div id="toast-container" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

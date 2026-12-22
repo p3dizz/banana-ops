@@ -1,0 +1,19 @@
+{
+  "name": "banana-ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Playable PC / WebXR combined-arms playground",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}
