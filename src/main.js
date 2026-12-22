@@ -6,12 +6,12 @@ import { defaultProfile, MODES, WEAPONS, SKINS, levelForXP, clamp } from './conf
 import { Effects } from './effects.js';
 import { mesh, makeTrooper } from './models.js';
 import { Network } from './network.js';
-import { Player } from './player.js';
+import { Player } from './player.js?v=0.1.1';
 import { Rules } from './rules.js';
 import { UI } from './ui.js';
 import { Vehicles } from './vehicles.js';
 import { World } from './world.js';
-import { XRSystem } from './xr.js';
+import { XRSystem } from './xr.js?v=0.1.1';
 
 class Game {
   constructor() {
@@ -108,6 +108,7 @@ class Game {
     // moveBody subdivides displacement against every collider. Preserve game-time
     // progress on slower GPUs while keeping the integration step bounded.
     const dt=Math.min(.1,this.clock.getDelta()||.016);this.time+=dt;this.world.update(dt,this.time);
+    if (this.xr.active) this.xr.captureTracking();
     if(this.running&&!this.paused&&!this.matchEnded){
       this.player.update(dt);this.bots.update(dt);this.vehicles.update(dt);this.combat.update(dt);this.rules.update(dt);this.network.update(dt);this.xr.update(dt);
       this.player.avatar.position.copy(this.player.position);this.player.avatar.rotation.y=this.player.yaw;this.player.avatar.visible=this.player.thirdPerson&&this.player.hp>0&&!this.xr.active;this.player.avatar.userData.gun.visible=!this.player.handsMode;

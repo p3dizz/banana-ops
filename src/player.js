@@ -108,6 +108,7 @@ export class Player {
   spawn(position) {
     this.position.copy(position); this.position.y += .5; this.velocity.set(0, 0, 0); this.hp = 100; this.deadTime = 0; this.reloadTime = 0; this.invulnerable = 2;
     this.ammo = WEAPONS.map(w => ({ magazine: w.magazine, reserve: w.reserve })); this.clearInput(); this.handsMode = false;
+    this.game.xr?.resetLocomotion();
   }
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt); this.invulnerable = Math.max(0, this.invulnerable - dt); this.recoil *= Math.exp(-dt * 13);
@@ -140,7 +141,7 @@ export class Player {
   syncCamera(dt) {
     const camera = this.game.camera;
     this.rig.position.copy(this.position); this.rig.rotation.y = this.yaw;
-    if (this.game.xr.active) { camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); this.view.visible = false; return; }
+    if (this.game.xr.active) { this.view.visible = false; return; }
     camera.rotation.set(this.pitch + this.recoil, 0, 0, 'YXZ');
     camera.position.set(0, this.hp > 0 ? 1.58 : .38, 0);
     if (this.thirdPerson) {
